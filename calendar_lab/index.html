@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Trust Calendar</title><link rel="stylesheet" href="/style.css"><script src="/ui.js" defer></script></head>
+<body><main>
+<header><div><p class="overline">AI TRUST ENGINEERING / COURSE PROJECT</p><h1>Trust Calendar</h1><p>A practice calendar that lives entirely on this computer.</p></div><p class="badge" id="model">Checking local model…</p></header>
+<section aria-labelledby="calendar-title"><div class="section-head"><div><h2 id="calendar-title">Your availability</h2><p id="source">Add a busy block to create your own scheduling exercise.</p></div><span class="badge">Local only · no accounts</span></div>
+<div class="controls"><label>Week starting <input type="date" id="date"></label><label>Time zone <input id="tz" maxlength="70"></label><button id="refresh">Refresh</button><button id="reset" type="button">Reset sandbox</button></div>
+<form id="manual" class="controls" aria-label="Create a busy block"><label>Busy on <input type="date" id="busy-date" required></label>
+<label>From <input type="time" id="busy-start" value="16:00" required></label><label>To <input type="time" id="busy-end" value="17:00" required></label>
+<button type="submit" class="primary">Add busy block</button></form>
+<p class="tip">The calendar starts empty. Blocks and confirmed holds stay on this computer.</p>
+<div id="notice" role="status" aria-live="polite"></div><div id="week" class="week" aria-label="Seven days of availability"></div>
+</section>
+<div class="two"><section aria-labelledby="ask-title"><h2 id="ask-title">Find time</h2><p class="tip">Ask for one date and duration. Search hours: 9 a.m. to 6 p.m. in your selected time zone.</p>
+<form id="ask"><label>What time do you need?<textarea id="request" rows="3" maxlength="420" required></textarea></label>
+<button type="submit" class="primary">Find options</button></form>
+<details class="lesson-replay"><summary>Optional: replay the saved Lesson 1 example</summary>
+<p class="tip">Use the actual saved “by 3” reply with a separate practice calendar. No fresh model call and no changes to your calendar.</p>
+<button id="lesson-replay" type="button">Replay the “by 3” mistake</button></details>
+<div id="result" role="status" aria-live="polite"></div><div id="options"></div>
+<label id="title-label" hidden>Title for a local hold <input id="title" maxlength="80" value="Focus time"></label><div id="hold"></div></section>
+<section aria-labelledby="trace-title"><h2 id="trace-title">The decision trace</h2><p class="tip">Llama interprets your words. The app checks the blocks you created separately. The model does not see your calendar.</p>
+<div id="lesson-comparison" hidden aria-live="polite"></div><p id="trace-empty" class="tip">Run a request to compare Llama’s interpretation with what the calendar used.</p><details id="trace-details" hidden><summary>Technical details (raw JSON and steps)</summary><pre id="interpretation"></pre><ol id="trace"></ol></details></section></div>
+<dialog id="cleanup" aria-labelledby="cleanup-title" aria-describedby="cleanup-description">
+<h2 id="cleanup-title">Confirm cleanup</h2><p id="cleanup-description"></p>
+<div class="controls"><button id="cleanup-cancel" type="button" autofocus>Cancel</button>
+<button id="cleanup-apply" type="button" class="danger">Remove</button></div>
+</dialog>
+</main></body></html>
