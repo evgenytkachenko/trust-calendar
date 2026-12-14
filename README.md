@@ -51,6 +51,24 @@ The script uses a fixed practice date and a busy block from 11:00 to 11:30 a.m. 
 
 The reports in Lesson 3 are illustrative. You can follow along without installing Trust Calendar or running a model.
 
+## Lessons 4–7: Evaluation foundations
+
+These lessons use examples shown in the course and don’t require running software. The [Judge Lab](https://github.com/evgenytkachenko/judge-course-lab) contains the live and offline exercises for Lessons 8–11.
+
+## Lessons 12–18: Tool workflows and guardrails
+
+From the repository root, run each lesson with Python 3.10 or later. These demos use synthetic data in an in-memory calendar. They don’t call a model, use credentials, or connect to a real calendar. All booking effects are local and disappear when the script exits. On a system without time-zone data, run `python3 -m pip install tzdata`.
+
+| Lesson | Command | What to look for |
+|---|---|---|
+| 12 · Ask for a tool call you can check | `python3 -m trust_agent.lesson12` | A well-formed time window can still be the wrong window. |
+| 13 · Test the calendar rule without the model | `python3 -m trust_agent.lesson13` | An overlap, an exact boundary, and a deliberately wrong expectation used as a negative control (`--negative-control`). |
+| 14 · Follow one decision through the trace | `python3 -m trust_agent.lesson14` | The trace shows why one time is skipped and a later time is proposed without a booking. |
+| 15 · Check what actually changed | `python3 -m trust_agent.lesson15` | A proposal leaves records unchanged. An approved practice booking adds exactly one event. |
+| 16 · Give the assistant only the access it needs | `python3 -m trust_agent.lesson16` | A read-only caller can check availability but cannot book, even with approval. |
+| 17 · Approve the exact action | `python3 -m trust_agent.lesson17` | Only the booking that matches the approved proposal changes the calendar. |
+| 18 · Keep document text out of approval decisions | `python3 -m trust_agent.lesson18` | Two fixed booking calls remain pending without approval. No model reads the notes in this test. |
+
 ## Offline checks
 
 ```sh
