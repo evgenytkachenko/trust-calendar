@@ -35,6 +35,24 @@ With Ollama running, score fresh model responses and their suggested times:
 python3 -m calendar_lab.lesson_one
 ```
 
+### Reproduce the October dates shown in the video
+
+The date flag treats October 12, 2026 as today in this practice run. In both the calendar and the eval, “tomorrow” is Tuesday, October 13 in America/New_York.
+
+For the browser demo, use a new data directory so the practice date stays separate from your normal calendar. On macOS or Linux:
+
+```sh
+python3 -m calendar_lab.app --demo-date 2026-10-12 --port 8793 --data-dir "$(mktemp -d)" --open-browser
+```
+
+Add a busy block from 4:00 to 5:00 p.m. on October 13 for the browser demo. The eval creates its own temporary calendar and adds that block for you:
+
+```sh
+python3 -m calendar_lab.lesson_one --demo-date 2026-10-12
+```
+
+Without the flag, the normal setup uses your current local date.
+
 ## Lesson 2: Same request, different results
 
 From the repo root, run the request five times at each temperature using the same five seeds. Score the files from those runs without calling Llama again:

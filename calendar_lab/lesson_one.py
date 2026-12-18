@@ -2,7 +2,7 @@
 import argparse
 import json
 import tempfile
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from . import core
 from .app import Service
@@ -46,11 +46,11 @@ def grade(case, result, target, tz):
             "final_slots":"PASS" if options and not violations else "FAIL",
             "slot_violations":violations if options else ["The exercise has room, but no slot was returned."]}
 
-def run(model):
+def run(model,demo_date=None):
     tz=core.zone("America/New_York")
-    target=datetime.now(core.UTC).astimezone(tz).date()+timedelta(days=1)
+    target=(demo_date or datetime.now(core.UTC).astimezone(tz).date())+timedelta(days=1)
     with tempfile.TemporaryDirectory(prefix="calendar-lesson-") as d:
-        svc=Service(Path(d)/"lesson.sqlite3",model)
+        svc=Service(Path(d)/"lesson.sqlite3",model,demo_date=demo_date)
         svc.handle("/api/block",{"tz":tz.key,"date":target.isoformat(),"start":"16:00","end":"17:00"})
         rows=[]
         for case in CASES:
@@ -66,10 +66,10 @@ def run(model):
             "timestamp":datetime.now(core.UTC).isoformat(),"target":target.isoformat(),"timezone":tz.key,
             "model":model,"busy":"16:00–17:00","cases":rows}
 
-def replay_deadline():
+def replay_deadline(demo_date=None):
     """Use the actual saved B response with only its date aligned to tomorrow."""
     prefix="window.lessonOneCapture = "
-    js=(Path(__file__).with_name("capture.js")).read_text().strip()
+    js=Path(__file__).with_name("capture.js").read_text().strip()
     if not js.startswith(prefix) or not js.endswith(";"):
         raise core.LabError("The Lesson 1 capture is unavailable.")
     capture=json.loads(js[len(prefix):-1])
@@ -78,12 +78,12 @@ def replay_deadline():
     if not row or row["raw"]["not_before"]!="15:00" or row["raw"]["finish_by"] is not None:
         raise core.LabError("The saved reply does not contain the documented deadline mistake.")
     tz=core.zone("America/New_York")
-    target=datetime.now(core.UTC).astimezone(tz).date()+timedelta(days=1)
+    target=(demo_date or datetime.now(core.UTC).astimezone(tz).date())+timedelta(days=1)
     def observed(_model,_request,today):
         return {**row["raw"],"date":(today+timedelta(days=1)).isoformat()}, {
             "stage":"Load saved Llama reply (no inference)","ms":0}
     with tempfile.TemporaryDirectory(prefix="calendar-replay-") as d:
-        svc=Service(Path(d)/"lesson.sqlite3",capture["model"],interpreter=observed)
+        svc=Service(Path(d)/"lesson.sqlite3",capture["model"],interpreter=observed,demo_date=demo_date)
         svc.handle("/api/block",{"tz":tz.key,"date":target.isoformat(),"start":"16:00","end":"17:00"})
         result=svc.handle("/api/propose",{"tz":tz.key,"request":case["request"]})
         result["scores"]=grade(case,result,target,tz)
@@ -121,8 +121,9 @@ def main():
     p.add_argument("--model",choices=core.MODELS,default=core.MODELS[0])
     p.add_argument("--capture",type=Path,help="Write a JavaScript capture for the offline workshop.")
     p.add_argument("--require-raw",action="store_true",help="Also fail when raw model meaning differs.")
+    p.add_argument("--demo-date",type=date.fromisoformat,help="Treat YYYY-MM-DD as today for the practice eval")
     args=p.parse_args()
-    result=run(args.model)
+    result=run(args.model,args.demo_date)
     if args.capture:
         args.capture.write_text("window.lessonOneCapture = "+json.dumps(result,ensure_ascii=False,indent=2)+";\n")
     for row in result["cases"]:
