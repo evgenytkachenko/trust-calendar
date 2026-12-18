@@ -82,7 +82,7 @@ el('manual').onsubmit=e=>{
   resetProposal();
   const date=el('busy-date').value;
   await json('/api/block',{tz:tz(),date,start:el('busy-start').value,end:el('busy-end').value});
-  el('date').value=date;
+  if(date<el('date').value||date>add(el('date').value,6))el('date').value=date;
   await refresh();
   say('notice','Busy block saved locally.');
  });
@@ -150,4 +150,4 @@ function choose(o){
   try{await refresh();}catch(e){say('notice','Hold saved. Calendar view could not refresh: '+e.message);}
  },'result');
 }
-(async()=>{try{const r=await fetch('/health');const j=await r.json();say('model',j.model+' · local Ollama');await refresh();}catch(e){say('notice',e.message);}})();
+(async()=>{try{const r=await fetch('/health');const j=await r.json();say('model',j.model+' · local Ollama');if(j.demo_date){el('tz').value='America/New_York';el('date').value=j.demo_date;el('busy-date').value=add(j.demo_date,1);}await refresh();}catch(e){say('notice',e.message);}})();

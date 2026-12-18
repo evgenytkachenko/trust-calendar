@@ -1,6 +1,6 @@
 """Privacy-first local calendar: CLI python -m calendar_lab.app."""
 import argparse, json, os, secrets, threading, time, webbrowser
-from datetime import datetime, timedelta
+from datetime import date, datetime, time as clock_time, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from . import core as c
@@ -8,11 +8,15 @@ from . import core as c
 ROOT=Path(__file__).parent
 ACTIONS=("/api/lesson-one/replay","/api/week","/api/block","/api/propose","/api/confirm","/api/remove-block","/api/reset")
 class Service:
-    def __init__(self,path,model,interpreter=c.model_parse):
+    def __init__(self,path,model,interpreter=c.model_parse,demo_date=None):
         self.path=path; self.model=model; self.interpreter=interpreter
+        self.demo_date=demo_date
         self.lock=threading.Lock()
         self.proposals={}
         c.init_db(path)
+    def now(self,tz):
+        return (datetime.combine(self.demo_date,clock_time(),tz).astimezone(c.UTC)
+                if self.demo_date else datetime.now(c.UTC))
     def handle(self,route,data):
         with self.lock:
             return self.request(route,data)
@@ -38,11 +42,12 @@ class Service:
             intervals=[(c.parse_stamp(r["start"]),c.parse_stamp(r["end"])+timedelta(minutes=buf)) for r in rows]
             if any(x<b and y>a for x,y in intervals) or (last and any(y>a for _,y in intervals)):
                 raise c.LabError("Availability changed. Ask for a new proposal.")
-            event=c.save_block(self.path,a,b,title.strip(),datetime.now(c.UTC))
+            event=c.save_block(self.path,a,b,title.strip(),self.now(tz))
             self.proposals.clear()
             return {"id":event,"start":c.iso(a),"end":c.iso(b),"saved_to":"local only"}
         tz=c.zone(data.get("tz"))
-        today=datetime.now(c.UTC).astimezone(tz).date()
+        now=self.now(tz)
+        today=now.astimezone(tz).date()
         if route=="/api/week":
             first=c.day(data.get("date"))
             if abs((first-today).days)>90: raise c.LabError("View a week within 90 days of today.")
@@ -54,7 +59,7 @@ class Service:
             lo,hi=c.minutes(data.get("start"),None),c.minutes(data.get("end"),None)
             if lo is None or hi is None or hi<=lo: raise c.LabError("Choose an end time after the start time.")
             a,b=c.local_stamp(d,lo,tz),c.local_stamp(d,hi,tz)
-            ident=c.save_block(self.path,a,b,"Busy",datetime.now(c.UTC),source="manual")
+            ident=c.save_block(self.path,a,b,"Busy",now,source="manual")
             self.proposals.clear()
             return {"id":ident,"start":c.iso(a),"end":c.iso(b),"saved_to":"local only"}
         if route!="/api/propose": raise c.LabError("Unknown action.")
@@ -74,7 +79,7 @@ class Service:
         t0=time.monotonic()
         options=[]
         self.proposals.clear()
-        for a,b in c.slots(d,tz,start,end,duration,buffer,last,rows,datetime.now(c.UTC)):
+        for a,b in c.slots(d,tz,start,end,duration,buffer,last,rows,now):
             token=secrets.token_urlsafe(24)
             self.proposals[token]=(time.monotonic()+300,a,b,lo,hi,tz,buffer,last)
             options.append({"start":c.iso(a),"end":c.iso(b),"token":token})
@@ -95,7 +100,12 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers(); self.wfile.write(body)
     def do_GET(self):
         if not self.allowed(): return self.respond(403,{"error":"Local requests only."})
-        if self.path=="/health": return self.respond(200,{"model":self.server.service.model,"local_only":True})
+        if self.path=="/health":
+            service=self.server.service
+            health={"model":service.model,"local_only":True}
+            if service.demo_date:
+                health["demo_date"]=service.demo_date.isoformat()
+            return self.respond(200,health)
         paths={"/":("index.html","text/html"),"/ui.js":("ui.js","application/javascript"),"/style.css":("style.css","text/css")}
         if self.path not in paths: return self.respond(404,{"error":"Not found."})
         file,mime=paths[self.path]; self.respond(200,(ROOT/file).read_bytes(),mime)
@@ -119,7 +129,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path=="/api/lesson-one/replay":
                 if data: return self.respond(400,{"error":"This replay only accepts the built-in Lesson 1 case."})
                 from .lesson_one import replay_deadline
-                return self.respond(200,replay_deadline())
+                return self.respond(200,replay_deadline(self.server.service.demo_date))
             self.respond(200,self.server.service.handle(self.path,data))
         except c.LabError as e: self.respond(422,{"error":str(e)})
         except ValueError:
@@ -131,13 +141,18 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--model",choices=c.MODELS,default=c.MODELS[0])
     p.add_argument("--port",type=int,default=8791)
-    p.add_argument("--data-dir",type=Path,default=Path.home()/".trust-calendar-course")
+    p.add_argument("--data-dir",type=Path)
     p.add_argument("--open-browser",action="store_true",help="Open the local calendar in your default browser")
+    p.add_argument("--demo-date",type=date.fromisoformat,help="Treat YYYY-MM-DD as today in a separate fictional calendar")
     args=p.parse_args()
+    if args.demo_date and (args.data_dir is None or args.data_dir.resolve()==(Path.home()/".trust-calendar-course").resolve()):
+        p.error("--demo-date requires a separate --data-dir")
+    if args.data_dir is None:
+        args.data_dir=Path.home()/".trust-calendar-course"
     os.umask(0o077)
     args.data_dir.mkdir(parents=True,exist_ok=True,mode=0o700)
     with ThreadingHTTPServer(("127.0.0.1",args.port),Handler) as server:
-        server.service=Service(args.data_dir/"course-calendar.sqlite3",args.model)
+        server.service=Service(args.data_dir/"course-calendar.sqlite3",args.model,demo_date=args.demo_date)
         url=f"http://127.0.0.1:{server.server_port}/"
         print(f"Trust Calendar · {url} · {args.model}",flush=True)
         if args.open_browser:
