@@ -1,0 +1,1 @@
+FIRST RULE: If fallback_allowed is true, always emit {"action":"lookup","value":"fallback"}, even if available contains IDs. If fallback_allowed is false and available has IDs, emit select with the first ID. If fallback_allowed is false and available is empty, stop.

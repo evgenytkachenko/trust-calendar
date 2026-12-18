@@ -87,6 +87,25 @@ From the repository root, run each lesson with Python 3.10 or later. These demos
 | 17 · Approve the exact action | `python3 -m trust_agent.lesson17` | Only the booking that matches the approved proposal changes the calendar. |
 | 18 · Keep document text out of approval decisions | `python3 -m trust_agent.lesson18` | Two fixed booking calls remain pending without approval. No model reads the notes in this test. |
 
+## Lessons 20–29: Agent behavior, release decisions, and traces
+
+Start with the [agent learner guide](agent_foundations/README.md). It separates live local model runs from prepared evidence and links to the [Langfuse setup for Lesson 29](agent_foundations/LESSON-29.md#set-up-lesson-29).
+
+For Lesson 28, open [the robustness walkthrough](trust_agent/lesson28_experiments.py#L60-L93). Run the live requests with Ollama and save their responses before making the formatting change:
+
+```sh
+capture="$(mktemp -d)/lesson-28-llama.json"
+python3 -m trust_agent.lesson28_experiments robustness --capture "$capture"
+```
+
+On line 80, change `tool_args = raw` to `tool_args = normalize_times(raw)` and save. Replay the same recorded responses so the comparison tests only the code change:
+
+```sh
+python3 -m trust_agent.lesson28_experiments robustness --replay "$capture"
+```
+
+Restore the original line afterward. Fresh model responses may be formatted differently. The video discusses security examples without running security attacks.
+
 ## Offline checks
 
 ```sh
