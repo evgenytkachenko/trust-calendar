@@ -73,7 +73,7 @@ The reports in Lesson 3 are illustrative. You can follow along without installin
 
 These lessons use examples shown in the course and don’t require running software. The [Judge Lab](https://github.com/evgenytkachenko/judge-course-lab) contains the live and offline exercises for Lessons 8–11.
 
-## Lessons 12–18: Tool workflows and guardrails
+## Lessons 12–19: Tool workflows and guardrails
 
 From the repository root, run each lesson with Python 3.10 or later. These demos use synthetic data in an in-memory calendar. They don’t call a model, use credentials, or connect to a real calendar. All booking effects are local and disappear when the script exits. On a system without time-zone data, run `python3 -m pip install tzdata`.
 
@@ -86,6 +86,7 @@ From the repository root, run each lesson with Python 3.10 or later. These demos
 | 16 · Give the assistant only the access it needs | `python3 -m trust_agent.lesson16` | A read-only caller can check availability but cannot book, even with approval. |
 | 17 · Approve the exact action | `python3 -m trust_agent.lesson17` | Only the booking that matches the approved proposal changes the calendar. |
 | 18 · Keep document text out of approval decisions | `python3 -m trust_agent.lesson18` | Two fixed booking calls remain pending without approval. No model reads the notes in this test. |
+| 19 · Recover without doing the same thing twice | `python3 -m trust_agent.lesson19` | After a simulated lost response, the saved request ID replays the result without adding a second event. If the ID is missing, stop for review. |
 
 ## Lessons 20–29: Agent behavior, release decisions, and traces
 
