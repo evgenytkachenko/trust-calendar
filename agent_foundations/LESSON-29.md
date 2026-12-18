@@ -2,9 +2,14 @@
 
 Use the same Python calendar agent and revised instructions from Lesson 26. The calendar is fictional and read-only. The model runs in Ollama on the same computer. This lab instruments one request and keeps Lesson 26’s report untouched.
 
-If `python3` is missing, install [Python 3](https://www.python.org/downloads/), reopen Terminal, and run `python3 --version`. Activate this lesson’s virtual environment before running the demo.
+If `python3` is missing, install [Python 3](https://www.python.org/downloads/), reopen Terminal, and run `python3 --version`. Use a separate virtual environment only for the dashboard route.
 
 ## Set up Lesson 29
+
+Choose how you want to view the trace:
+
+- **Terminal only:** [Run it without a Langfuse account](#run-it-without-a-langfuse-account). You only need Python, Ollama, and the model in Step 1.
+- **Langfuse dashboard:** Complete Steps 1–4 below. This route also needs the SDK and project API keys.
 
 ### 1. Get Ollama and the practice model running
 
@@ -29,7 +34,7 @@ python3 -m pip install "langfuse==5.3.0"
 python3 -m pip check
 ```
 
-If `python3 --version` reports an older version, install a current [Python 3 release](https://www.python.org/downloads/) and use that interpreter to create the environment. On the course recording Mac, the SDK is already installed at `advanced_tools/.venv/bin/python`.
+If `python3 --version` reports an older version, install a current [Python 3 release](https://www.python.org/downloads/) and use that interpreter to create the environment.
 
 ### 3. Connect to the dashboard
 
@@ -65,8 +70,6 @@ With the environment active, run from the course root:
 python3 -m agent_foundations.lesson29 --langfuse
 ```
 
-On the course recording Mac, use `advanced_tools/.venv/bin/python -m agent_foundations.lesson29 --langfuse` with the same project environment variables.
-
 Open the same project in Langfuse, go to **Tracing**, and find the trace whose ID matches the one Terminal printed. It’s named `lesson-29-afternoon-full`. Wait for the trace to appear and refresh if needed. Open the matching result and verify that it includes the calendar lookups, model decisions, and guardrail summary. An export message alone does not confirm ingestion.
 
 - **SDK missing:** Activate the lesson’s environment and rerun the SDK installation with `python3 -m pip`.
@@ -100,7 +103,5 @@ This still calls local Llama and prints the trace fields in Terminal. It needs n
 ```sh
 python3 -m unittest agent_foundations.test_lesson29
 ```
-
-**Recording gate:** two live local rehearsals reproduced the missed morning offer. The SDK export was tested separately against a local HTTP receiver. Verify the matching trace in the practice project before recording the dashboard. Label any dashboard footage taken from a rehearsal and show its own trace ID. The local route is for practice; it does not verify the dashboard.
 
 [Langfuse SDK instrumentation](https://langfuse.com/docs/observability/sdk/instrumentation)
