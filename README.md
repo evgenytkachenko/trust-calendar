@@ -106,6 +106,10 @@ python3 -m trust_agent.lesson28_experiments robustness --replay "$capture"
 
 Restore the original line afterward. Fresh model responses may be formatted differently. The video discusses security examples without running security attacks.
 
+## Lesson 32: Make AI governance practical
+
+The finale requires no setup. Use the [optional governance decision-record worksheet](docs/lesson-32-governance-worksheet.md) to separate what a fictional test proved from what a customer rollout would still require.
+
 ## Offline checks
 
 ```sh
